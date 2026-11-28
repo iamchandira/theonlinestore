@@ -468,23 +468,14 @@ export const getHomeData = cache(async () => {
   // All rails are fetched in parallel
   const rails = (await Promise.all((home.rails ?? []).map(buildRail))).filter((r): r is Rail => Boolean(r))
 
-  const [bestsellers, derm, tiles, saleFeature, giftFeature, tileArt] = await Promise.all([
+  const [bestsellers, derm, saleFeature, giftFeature, tileArt] = await Promise.all([
     listProducts({ sort: 'bestsellers', limit: 24 }),
     listProducts({ tagSlug: 'derm', sort: 'bestsellers', limit: 4 }),
-    // Two product photos per department tile (beauty and lifestyle)
-    Promise.all(
-      tree.roots.map((r) => r.slug).map(async (slug) => {
-        const node = tree.bySlug.get(slug)
-        if (!node) return [slug, [] as string[]] as const
-        const top = await listProducts({ categoryIds: descendantIds(node), sort: 'bestsellers', limit: 2 })
-        return [slug, top.products.map((p) => p.variants[0]?.image).filter(Boolean)] as const
-      }),
-    ),
     listProducts({ onSale: true, categoryIds: tree.bySlug.get('body-care') ? descendantIds(tree.bySlug.get('body-care')!) : [], sort: 'bestsellers', limit: 1 }),
     tree.bySlug.get('gifts')
       ? listProducts({ categoryIds: descendantIds(tree.bySlug.get('gifts')!), sort: 'bestsellers', limit: 1 })
       : listProducts({ tagSlug: 'gift', sort: 'bestsellers', limit: 1 }),
-    // Tile artwork uploaded on each category; tiles without it use product photos
+    // Tile artwork uploaded on each category (tiles without it show no picture)
     getCategoryArt(),
   ])
 
@@ -494,7 +485,6 @@ export const getHomeData = cache(async () => {
     railsBottom: rails.filter((r) => r.placement === 'bottom'),
     bestsellers: bestsellers.products.filter((p) => p.badge === 'bestseller').slice(0, 24),
     derm: derm.products,
-    tileImages: Object.fromEntries(tiles) as Record<string, string[]>,
     tileArt,
     saleFeature: saleFeature.products[0] ?? null,
     giftFeature: giftFeature.products[0] ?? null,

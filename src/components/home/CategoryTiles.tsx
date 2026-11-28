@@ -1,6 +1,6 @@
 'use client'
 
-import { IconArrowRight, IconCandy, IconGift, IconPerfume, IconShoe } from '@tabler/icons-react'
+import { IconArrowRight } from '@tabler/icons-react'
 import { motion } from 'motion/react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -21,23 +21,14 @@ const tintBg: Record<Tint, string> = {
   gifts: 'bg-tint-gifts',
   sky: 'bg-tint-sky',
 }
-const iconTone: Record<string, string> = {
-  perfume: 'text-[#7a4cc2]',
-  shoe: 'text-ink-700',
-  gift: 'text-sunset-600',
-  candy: 'text-[#8a4b20]',
-}
-const icons = { perfume: IconPerfume, shoe: IconShoe, gift: IconGift, candy: IconCandy }
-
 /**
  * Quick-access category tiles (Noor-style): big, rounded and colour-coded so each department
  * is recognisable at a glance. Horizontal snap scroll on phones, 4 × 2 grid on desktop.
- * Artwork: the category's own image (Catalogue › Categories › Image) when set, otherwise its two
- * best-selling product photos, otherwise an icon. White image backgrounds melt into the tile colour:
- * mix-blend-multiply sits on the element that moves on hover, because a transform or z-index between the
- * image and the tile would cut the blend off (white boxes).
+ * Artwork: the category's own image (Catalogue › Categories › Tile image), or none (like /categories).
+ * White image backgrounds melt into the tile colour: mix-blend-multiply sits on the element that moves on
+ * hover, because a transform or z-index between the image and the tile would cut the blend off.
  */
-export function CategoryTiles({ tileImages = {}, tileArt = {} }: { tileImages?: Record<string, string[]>; tileArt?: Record<string, string> }) {
+export function CategoryTiles({ tileArt = {} }: { tileArt?: Record<string, string> }) {
   const tiles = liveCategories(categories, new Set(useStoreSettings().categories))
   if (!tiles.length) return null
   return (
@@ -59,8 +50,6 @@ export function CategoryTiles({ tileImages = {}, tileArt = {} }: { tileImages?: 
       >
         {tiles.map((c, i) => {
           const art = tileArt[c.slug]
-          const imgs = tileImages[c.slug] ?? []
-          const Icon = c.icon ? icons[c.icon] : null
           return (
             <motion.li key={c.slug} variants={fadeUp} className="w-[42%] shrink-0 snap-start xs:w-[38%] sm:w-[30%] md:w-auto">
               <Link
@@ -85,32 +74,7 @@ export function CategoryTiles({ tileImages = {}, tileArt = {} }: { tileImages?: 
                   >
                     <Image src={art} alt="" fill sizes="(min-width: 768px) 220px, 160px" className="object-contain object-[right_bottom]" />
                   </span>
-                ) : imgs.length > 0 ? (
-                  <span aria-hidden className="absolute -bottom-2 -right-2 flex h-[62%] w-[70%] items-end justify-end">
-                    {imgs.map((src, j) => (
-                      <span
-                        key={src}
-                        className={cn(
-                          'relative h-full w-1/2 mix-blend-multiply transition-transform duration-500 ease-[var(--ease-out-soft)]',
-                          j === 0 ? 'group-hover:-translate-y-2 group-hover:-rotate-3' : '-ml-[12%] h-[85%] group-hover:-translate-y-1 group-hover:rotate-3',
-                        )}
-                      >
-                        <Image src={src} alt="" fill sizes="120px" className="object-contain object-bottom" />
-                      </span>
-                    ))}
-                  </span>
-                ) : (
-                  Icon && (
-                    <Icon
-                      aria-hidden
-                      stroke={1.25}
-                      className={cn(
-                        'absolute -bottom-3 -right-3 size-24 opacity-90 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 md:size-28',
-                        iconTone[c.icon!],
-                      )}
-                    />
-                  )
-                )}
+                ) : null}
               </Link>
             </motion.li>
           )
