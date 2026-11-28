@@ -186,6 +186,16 @@ export const getCategoryTree = cache(async (): Promise<{ roots: CategoryNode[]; 
   return { roots, bySlug }
 })
 
+/**
+ * Category artwork (Catalogue › Categories › Tile image) by category slug, for the home page tiles and
+ * /categories. The full-size file: the card size pads square artwork into a 4:5 frame.
+ */
+export const getCategoryArt = cache(async (): Promise<Record<string, string>> => {
+  const payload = await getPayloadClient()
+  const res = await payload.find({ collection: 'categories', where: { image: { exists: true } }, limit: 0, pagination: false, depth: 1, select: { slug: true, image: true } })
+  return Object.fromEntries(res.docs.map((c) => [c.slug ?? '', mediaUrls(c.image).imageLarge] as const).filter(([slug, src]) => slug && src))
+})
+
 export const descendantIds = (node: CategoryNode): number[] => [node.id, ...node.children.flatMap(descendantIds)]
 
 /** Resolve /c/[...segments]; "beauty" is a virtual department spanning the beauty categories. */
@@ -474,11 +484,8 @@ export const getHomeData = cache(async () => {
     tree.bySlug.get('gifts')
       ? listProducts({ categoryIds: descendantIds(tree.bySlug.get('gifts')!), sort: 'bestsellers', limit: 1 })
       : listProducts({ tagSlug: 'gift', sort: 'bestsellers', limit: 1 }),
-    // Tile artwork uploaded on each category (Catalogue › Categories › Image); tiles without it use product photos
-    payload
-      .find({ collection: 'categories', where: { image: { exists: true } }, limit: 0, pagination: false, depth: 1, select: { slug: true, image: true } })
-      // the full-size file: the card size pads square artwork into a 4:5 frame
-      .then((r) => r.docs.map((c) => [c.slug ?? '', mediaUrls(c.image).imageLarge] as const).filter(([slug, src]) => slug && src)),
+    // Tile artwork uploaded on each category; tiles without it use product photos
+    getCategoryArt(),
   ])
 
   return {
@@ -488,7 +495,7 @@ export const getHomeData = cache(async () => {
     bestsellers: bestsellers.products.filter((p) => p.badge === 'bestseller').slice(0, 24),
     derm: derm.products,
     tileImages: Object.fromEntries(tiles) as Record<string, string[]>,
-    tileArt: Object.fromEntries(tileArt) as Record<string, string>,
+    tileArt,
     saleFeature: saleFeature.products[0] ?? null,
     giftFeature: giftFeature.products[0] ?? null,
     sections: home.sections ?? {},
