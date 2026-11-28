@@ -33,7 +33,13 @@ export const Categories: CollectionConfig = {
       { name: 'name', type: 'text', required: true },
       { name: 'blurb', type: 'text', admin: { description: 'Short line shown on category tiles, e.g. "K-beauty and derm favourites".' } },
       { name: 'description', type: 'textarea', admin: { description: 'Intro shown at the top of the category page (also used for SEO).' } },
-      { name: 'image', type: 'upload', relationTo: 'media' },
+      {
+        name: 'image',
+        label: 'Tile image',
+        type: 'upload',
+        relationTo: 'media',
+        admin: { description: 'Artwork on this category’s tile in “Shop by category” on the home page. A square image on a white or transparent background works best. Without one, the tile shows its best-selling products.' },
+      },
     ]),
     seoSection(),
     // ----- sidebar -----

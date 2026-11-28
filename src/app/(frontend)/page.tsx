@@ -50,7 +50,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero picks={data.heroPicks} badge={data.sections.heroBadge ?? null} />
-      <CategoryTiles tileImages={data.tileImages} />
+      <CategoryTiles tileImages={data.tileImages} tileArt={data.tileArt} />
       <UspStrip />
       <Rails rails={data.railsTop} />
       <GiftFinder text={data.sections.giftFinderText ?? undefined} />
