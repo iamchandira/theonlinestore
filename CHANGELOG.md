@@ -4,7 +4,7 @@ All notable changes to The Online Store. Format: [Keep a Changelog](https://keep
 
 ## [0.10.1] · 2026-11-28 · Product main photo, category tile artwork
 ### Added
-- **Shop by category** tiles on the home page show each category's own artwork: upload it in **Catalogue › Categories › Tile image** (square, white or transparent background). Categories without one show no picture (no product photos or icons), like the All categories page.
+- **Shop by category** tiles on the home page show each category's own artwork: upload it in **Catalogue › Categories › Tile image** (square, white or transparent background). Categories without one show no picture (no product photos or icons), like the All categories page, and their tile reads “Shop Fragrances →” (the category's name) so the empty corner looks intended.
 - The **All categories** page (`/categories`) shows the same artwork on each category card: name, blurb and Shop all on the left, artwork on the right, sub-categories underneath.
 
 ### Fixed

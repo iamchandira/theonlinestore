@@ -64,8 +64,12 @@ export function CategoryTiles({ tileArt = {} }: { tileArt?: Record<string, strin
                   <span className="block font-display text-[1.0625rem] font-bold md:text-xl">{c.name}</span>
                   <span className="mt-0.5 block text-xs text-ink-600 md:text-sm">{c.blurb}</span>
                 </span>
-                <span className="absolute bottom-3 left-4 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-ink-900 shadow-soft transition-transform duration-300 group-hover:translate-x-1 md:left-5">
-                  <IconArrowRight size={17} />
+                {/* Tiles without artwork say "Shop Fragrances →" so the empty corner reads as intended */}
+                <span className="absolute inset-x-4 bottom-3 z-10 flex items-center gap-1.5 md:inset-x-5 md:gap-2">
+                  {!art && <span className="line-clamp-2 min-w-0 text-xs font-semibold leading-tight text-ink-900 md:text-sm">Shop {c.name}</span>}
+                  <span className="grid size-8 shrink-0 place-items-center md:size-9 rounded-full bg-white/90 text-ink-900 shadow-soft transition-transform duration-300 group-hover:translate-x-1">
+                    <IconArrowRight size={17} />
+                  </span>
                 </span>
                 {art ? (
                   <span
