@@ -635,6 +635,9 @@ export interface Category {
    * Intro shown at the top of the category page (also used for SEO).
    */
   description?: string | null;
+  /**
+   * Artwork on this category’s tile in “Shop by category” on the home page. A square image on a white or transparent background works best. Without one, the tile shows its best-selling products.
+   */
   image?: (number | null) | Media;
   meta?: {
     title?: string | null;

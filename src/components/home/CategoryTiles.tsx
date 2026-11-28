@@ -32,8 +32,12 @@ const icons = { perfume: IconPerfume, shoe: IconShoe, gift: IconGift, candy: Ico
 /**
  * Quick-access category tiles (Noor-style): big, rounded and colour-coded so each department
  * is recognisable at a glance. Horizontal snap scroll on phones, 4 × 2 grid on desktop.
+ * Artwork: the category's own image (Catalogue › Categories › Image) when set, otherwise its two
+ * best-selling product photos, otherwise an icon. White image backgrounds melt into the tile colour:
+ * mix-blend-multiply sits on the element that moves on hover, because a transform or z-index between the
+ * image and the tile would cut the blend off (white boxes).
  */
-export function CategoryTiles({ tileImages = {} }: { tileImages?: Record<string, string[]> }) {
+export function CategoryTiles({ tileImages = {}, tileArt = {} }: { tileImages?: Record<string, string[]>; tileArt?: Record<string, string> }) {
   const tiles = liveCategories(categories, new Set(useStoreSettings().categories))
   if (!tiles.length) return null
   return (
@@ -54,6 +58,7 @@ export function CategoryTiles({ tileImages = {} }: { tileImages?: Record<string,
         className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0"
       >
         {tiles.map((c, i) => {
+          const art = tileArt[c.slug]
           const imgs = tileImages[c.slug] ?? []
           const Icon = c.icon ? icons[c.icon] : null
           return (
@@ -73,17 +78,24 @@ export function CategoryTiles({ tileImages = {} }: { tileImages?: Record<string,
                 <span className="absolute bottom-3 left-4 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-ink-900 shadow-soft transition-transform duration-300 group-hover:translate-x-1 md:left-5">
                   <IconArrowRight size={17} />
                 </span>
-                {imgs.length > 0 ? (
+                {art ? (
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-2 -right-2 aspect-square h-[74%] mix-blend-multiply transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:-translate-y-1.5 group-hover:scale-[1.05] md:h-[80%]"
+                  >
+                    <Image src={art} alt="" fill sizes="(min-width: 768px) 220px, 160px" className="object-contain object-[right_bottom]" />
+                  </span>
+                ) : imgs.length > 0 ? (
                   <span aria-hidden className="absolute -bottom-2 -right-2 flex h-[62%] w-[70%] items-end justify-end">
                     {imgs.map((src, j) => (
                       <span
                         key={src}
                         className={cn(
-                          'relative h-full w-1/2 transition-transform duration-500 ease-[var(--ease-out-soft)]',
-                          j === 0 ? 'z-10 group-hover:-translate-y-2 group-hover:-rotate-3' : '-ml-[12%] h-[85%] group-hover:-translate-y-1 group-hover:rotate-3',
+                          'relative h-full w-1/2 mix-blend-multiply transition-transform duration-500 ease-[var(--ease-out-soft)]',
+                          j === 0 ? 'group-hover:-translate-y-2 group-hover:-rotate-3' : '-ml-[12%] h-[85%] group-hover:-translate-y-1 group-hover:rotate-3',
                         )}
                       >
-                        <Image src={src} alt="" fill sizes="120px" className="object-contain object-bottom mix-blend-multiply" />
+                        <Image src={src} alt="" fill sizes="120px" className="object-contain object-bottom" />
                       </span>
                     ))}
                   </span>
