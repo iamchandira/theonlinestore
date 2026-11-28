@@ -636,7 +636,7 @@ export interface Category {
    */
   description?: string | null;
   /**
-   * Artwork on this category’s tile in “Shop by category” on the home page. A square image on a white or transparent background works best. Without one, the tile shows its best-selling products.
+   * Artwork on this category’s tile in “Shop by category” on the home page. A square image on a white or transparent background works best. Without one, the tile shows no picture.
    */
   image?: (number | null) | Media;
   meta?: {

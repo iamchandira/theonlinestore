@@ -4,10 +4,10 @@ All notable changes to The Online Store. Format: [Keep a Changelog](https://keep
 
 ## [0.10.1] · 2026-11-28 · Product main photo, category tile artwork
 ### Added
-- **Shop by category** tiles on the home page show each category's own artwork: upload it in **Catalogue › Categories › Tile image** (square, white or transparent background). Categories without one keep showing their two best-selling products.
+- **Shop by category** tiles on the home page show each category's own artwork: upload it in **Catalogue › Categories › Tile image** (square, white or transparent background). Categories without one show no picture (no product photos or icons), like the All categories page, and their tile reads “Shop Fragrances →” (the category's name) so the empty corner looks intended.
+- The **All categories** page (`/categories`) shows the same artwork on each category card: name, blurb and Shop all on the left, artwork on the right, sub-categories underneath.
 
 ### Fixed
-- Product photos on category tiles blend into the tile colour again (no white boxes), including on hover.
 - Products whose photos were added only under **Photos › Extra photos** showed no main image on product cards, in the search box, the bag and the admin lists. A variant without its own photo now uses the first extra photo, both when a product is saved and, through migration `20261128_120000_variant_photo_fallback`, for products that already exist. Each variant can still have its own photo.
 
 ## [0.10.0] · 2026-11-24 · Shopping assistant (chatbot)

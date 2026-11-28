@@ -186,6 +186,16 @@ export const getCategoryTree = cache(async (): Promise<{ roots: CategoryNode[]; 
   return { roots, bySlug }
 })
 
+/**
+ * Category artwork (Catalogue › Categories › Tile image) by category slug, for the home page tiles and
+ * /categories. The full-size file: the card size pads square artwork into a 4:5 frame.
+ */
+export const getCategoryArt = cache(async (): Promise<Record<string, string>> => {
+  const payload = await getPayloadClient()
+  const res = await payload.find({ collection: 'categories', where: { image: { exists: true } }, limit: 0, pagination: false, depth: 1, select: { slug: true, image: true } })
+  return Object.fromEntries(res.docs.map((c) => [c.slug ?? '', mediaUrls(c.image).imageLarge] as const).filter(([slug, src]) => slug && src))
+})
+
 export const descendantIds = (node: CategoryNode): number[] => [node.id, ...node.children.flatMap(descendantIds)]
 
 /** Resolve /c/[...segments]; "beauty" is a virtual department spanning the beauty categories. */
@@ -458,27 +468,15 @@ export const getHomeData = cache(async () => {
   // All rails are fetched in parallel
   const rails = (await Promise.all((home.rails ?? []).map(buildRail))).filter((r): r is Rail => Boolean(r))
 
-  const [bestsellers, derm, tiles, saleFeature, giftFeature, tileArt] = await Promise.all([
+  const [bestsellers, derm, saleFeature, giftFeature, tileArt] = await Promise.all([
     listProducts({ sort: 'bestsellers', limit: 24 }),
     listProducts({ tagSlug: 'derm', sort: 'bestsellers', limit: 4 }),
-    // Two product photos per department tile (beauty and lifestyle)
-    Promise.all(
-      tree.roots.map((r) => r.slug).map(async (slug) => {
-        const node = tree.bySlug.get(slug)
-        if (!node) return [slug, [] as string[]] as const
-        const top = await listProducts({ categoryIds: descendantIds(node), sort: 'bestsellers', limit: 2 })
-        return [slug, top.products.map((p) => p.variants[0]?.image).filter(Boolean)] as const
-      }),
-    ),
     listProducts({ onSale: true, categoryIds: tree.bySlug.get('body-care') ? descendantIds(tree.bySlug.get('body-care')!) : [], sort: 'bestsellers', limit: 1 }),
     tree.bySlug.get('gifts')
       ? listProducts({ categoryIds: descendantIds(tree.bySlug.get('gifts')!), sort: 'bestsellers', limit: 1 })
       : listProducts({ tagSlug: 'gift', sort: 'bestsellers', limit: 1 }),
-    // Tile artwork uploaded on each category (Catalogue › Categories › Image); tiles without it use product photos
-    payload
-      .find({ collection: 'categories', where: { image: { exists: true } }, limit: 0, pagination: false, depth: 1, select: { slug: true, image: true } })
-      // the full-size file: the card size pads square artwork into a 4:5 frame
-      .then((r) => r.docs.map((c) => [c.slug ?? '', mediaUrls(c.image).imageLarge] as const).filter(([slug, src]) => slug && src)),
+    // Tile artwork uploaded on each category (tiles without it show no picture)
+    getCategoryArt(),
   ])
 
   return {
@@ -487,8 +485,7 @@ export const getHomeData = cache(async () => {
     railsBottom: rails.filter((r) => r.placement === 'bottom'),
     bestsellers: bestsellers.products.filter((p) => p.badge === 'bestseller').slice(0, 24),
     derm: derm.products,
-    tileImages: Object.fromEntries(tiles) as Record<string, string[]>,
-    tileArt: Object.fromEntries(tileArt) as Record<string, string>,
+    tileArt,
     saleFeature: saleFeature.products[0] ?? null,
     giftFeature: giftFeature.products[0] ?? null,
     sections: home.sections ?? {},

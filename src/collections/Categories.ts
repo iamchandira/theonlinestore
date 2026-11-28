@@ -38,7 +38,7 @@ export const Categories: CollectionConfig = {
         label: 'Tile image',
         type: 'upload',
         relationTo: 'media',
-        admin: { description: 'Artwork on this category’s tile in “Shop by category” on the home page. A square image on a white or transparent background works best. Without one, the tile shows its best-selling products.' },
+        admin: { description: 'Artwork on this category’s tile in “Shop by category” on the home page. A square image on a white or transparent background works best. Without one, the tile shows no picture.' },
       },
     ]),
     seoSection(),
