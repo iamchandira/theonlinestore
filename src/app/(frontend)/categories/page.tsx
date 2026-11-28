@@ -38,11 +38,11 @@ export default async function CategoriesPage() {
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="block font-display text-xl font-bold">{c.name}</span>
                 {c.blurb && <span className="text-sm text-ink-600">{c.blurb}</span>}
-                <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">
+                <span className="mt-2 inline-flex items-center gap-2 text-sm font-semibold">
+                  <span>Shop all</span>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/90 shadow-soft transition-transform duration-300 group-hover:translate-x-1">
                     <IconArrowRight size={17} />
                   </span>
-                  <span>Shop all</span>
                 </span>
               </span>
               {art[c.slug] ? (
