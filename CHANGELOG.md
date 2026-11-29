@@ -2,6 +2,17 @@
 
 All notable changes to The Online Store. Format: [Keep a Changelog](https://keepachangelog.com). Versions follow sprints.
 
+## [0.10.2] · 2026-11-29 · Brand logos, payment logos, footer
+### Added
+- **Shop by brand** shows each brand's logo instead of its name when one is uploaded in **Catalogue › Brands › Logo**, on the home page marquee and the All brands page (`/brands`). Brands without a logo keep showing their name. Logos with little empty space around them look best.
+- The footer's **We accept** row shows the official logos of the card networks (Visa, Mastercard, when card payments are on), Koko and Mintpay (when they're on), each in a same-size white tile. The files are in `public/payments` (Visa from Simple Icons; Koko and Mintpay from their own websites).
+
+### Changed
+- **Brand pages** (`/brands/<brand>`): a new header with the brand's logo in a white tile beside the name, the description, and pills for the number of products and the brand's group (e.g. Derm & Pharmacy). On phones the description and pills run full width under the logo and name.
+- **All brands** cards: the logo (or name) centred in a fixed-height panel, with the product count and arrow in a strip underneath, so every card lines up. Fixed “1 products”.
+- **Footer bottom bar:** copyright on the left, We accept on the right (clear of the chat button); on phones they stack, centred, logos first. PayHere, Cash on delivery and Bank transfer are no longer listed there, and card logos no longer show when card payments are off. Smaller corner rounding on the payment tiles and the footer logo.
+- “Authorised & genuine” now reads **Authentic & Genuine** (Shop by brand, All brands, brand pages).
+
 ## [0.10.1] · 2026-11-28 · Product main photo, category tile artwork
 ### Added
 - **Shop by category** tiles on the home page show each category's own artwork: upload it in **Catalogue › Categories › Tile image** (square, white or transparent background). Categories without one show no picture (no product photos or icons), like the All categories page, and their tile reads “Shop Fragrances →” (the category's name) so the empty corner looks intended.

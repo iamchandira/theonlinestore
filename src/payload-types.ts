@@ -533,6 +533,9 @@ export interface Product {
 export interface Brand {
   id: number;
   name: string;
+  /**
+   * Shown instead of the brand name in Shop by brand, on All brands and on the brand page. Use a logo with little empty space around it (white or transparent background).
+   */
   logo?: (number | null) | Media;
   description?: string | null;
   meta?: {

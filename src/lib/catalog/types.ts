@@ -85,7 +85,8 @@ export type CategoryNode = {
   children: CategoryNode[]
 }
 
-export type BrandSummary = { id: number; name: string; slug: string; group: string; description?: string | null }
+/** `logo`: URL of the brand's logo (Catalogue › Brands › Logo), or null when none is uploaded */
+export type BrandSummary = { id: number; name: string; slug: string; group: string; description?: string | null; logo: string | null }
 
 export type SortKey = 'recommended' | 'bestsellers' | 'new' | 'price-asc' | 'price-desc' | 'rating'
 

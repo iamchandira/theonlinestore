@@ -203,7 +203,7 @@ Open `https://theonlinestore.lk/admin`. On an empty database it asks you to **cr
    - Gifts: Gift hampers, Gift boxes & sets (`gift-boxes`), Personalised gifts
    - Chocolates: Chocolate boxes, Bars & tablets (`chocolate-bars`), Sweet treats
    Where a name and its web address differ, set the slug shown in brackets.
-7. **Catalogue › Brands**, then **Products** (photos, prices, variants, stock, descriptions). Products appear on the store when published.
+7. **Catalogue › Brands** (upload each brand's **Logo**: it replaces the name in Shop by brand and the All brands page), then **Products** (photos, prices, variants, stock, descriptions). Products appear on the store when published.
 8. **Content › Home page:** hero products, product rails, and **Banners & messages** (hero badge, sale banner with end date, gift banner, newsletter text). Only promise what the store offers.
 9. **Settings › Staff & roles:** one login per person with the right role.
 10. **Final checks:** one real order per payment method (card, cash on delivery, bank transfer with a slip), refund the card one, check every email arrives, print an invoice and packing slip, track an order at `/track-order`. Then switch Payments to **Live**.
