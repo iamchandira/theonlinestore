@@ -4,8 +4,6 @@ import {
   IconBrandTiktok,
   IconBrandWhatsapp,
   IconBrandYoutube,
-  IconBuildingBank,
-  IconCash,
   IconClock,
   IconMail,
   IconPhone,
@@ -19,23 +17,23 @@ import type { StorePublic } from '@/lib/store/settings'
 import { cn } from '@/lib/utils/cn'
 
 /**
- * "We accept" logos (official artwork in public/payments) for each payment method shoppers can use now.
- * Cards (PayHere) shows the card networks and the gateway; methods without a brand mark get an icon badge.
+ * "We accept" logos (official artwork in public/payments) for the payment methods shoppers can use now that
+ * have a brand mark: card networks when card payments are on, then Koko and Mintpay. Every logo sits in a
+ * same-size white tile so the row reads as one set on any screen.
  */
 const PAYMENT_LOGOS: Record<string, { src: string; alt: string; width: number; height: number; className?: string }[]> = {
   Cards: [
-    { src: '/payments/visa.svg', alt: 'Visa', width: 47, height: 16, className: 'h-4' },
-    { src: '/payments/mastercard.svg', alt: 'Mastercard', width: 32, height: 20 },
-    { src: '/payments/payhere.png', alt: 'PayHere', width: 61, height: 15 },
+    { src: '/payments/visa.svg', alt: 'Visa', width: 47, height: 16, className: 'h-3.5' },
+    { src: '/payments/mastercard.svg', alt: 'Mastercard', width: 32, height: 20, className: 'h-5' },
   ],
-  Koko: [{ src: '/payments/koko.png', alt: 'Koko', width: 52, height: 16 }],
-  Mintpay: [{ src: '/payments/mintpay.png', alt: 'Mintpay', width: 61, height: 16 }],
+  Koko: [{ src: '/payments/koko.png', alt: 'Koko', width: 52, height: 16, className: 'h-4' }],
+  Mintpay: [{ src: '/payments/mintpay.png', alt: 'Mintpay', width: 61, height: 16, className: 'h-4' }],
 }
-const PAYMENT_ICONS: Record<string, typeof IconCash> = { 'Cash on delivery': IconCash, 'Bank transfer': IconBuildingBank }
 
 /** Contact, social links and payment methods come from Admin › Settings (Store details, Payments). */
 export function Footer({ store }: { store: StorePublic }) {
   const c = store.contact
+  const logos = store.paymentMethods.flatMap((p) => PAYMENT_LOGOS[p] ?? [])
   const social = [
     { href: store.social.facebook, label: 'Facebook', Icon: IconBrandFacebook },
     { href: store.social.instagram, label: 'Instagram', Icon: IconBrandInstagram },
@@ -47,7 +45,7 @@ export function Footer({ store }: { store: StorePublic }) {
     <footer className="bg-ink-900 pb-24 text-ink-200 md:pb-0">
       <div className="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12">
         <div className="flex flex-col gap-5">
-          <div className="inline-flex w-fit rounded-xl bg-white px-4 py-3">
+          <div className="inline-flex w-fit rounded-md bg-white px-4 py-3">
             <Image src="/brand/logo-header.png" alt="The Online Store" width={740} height={176} className="h-10 w-auto" />
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-ink-300">
@@ -106,34 +104,27 @@ export function Footer({ store }: { store: StorePublic }) {
         ))}
       </div>
 
+      {/* Copyright on the left, "We accept" on the right (clear of the chat / WhatsApp button); stacked and
+          centred on phones, logos first */}
       <div className="border-t border-white/10">
-        <div className="container-site flex flex-col gap-4 py-6 lg:flex-row lg:items-center lg:justify-between">
-          {store.paymentMethods.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-ink-400">We accept</span>
-              {store.paymentMethods.flatMap((p) => {
-                const logos = PAYMENT_LOGOS[p]
-                if (logos)
-                  return logos.map((l) => (
-                    <span key={l.alt} className="inline-flex h-8 items-center rounded bg-white px-2.5">
-                      <Image src={l.src} alt={l.alt} width={l.width} height={l.height} unoptimized className={cn('h-5 w-auto', l.className)} />
-                    </span>
-                  ))
-                const Icon = PAYMENT_ICONS[p]
-                return [
-                  <span key={p} className="inline-flex h-8 items-center gap-1.5 rounded bg-white/8 px-2.5 text-xs font-semibold text-ink-100">
-                    {Icon && <Icon size={16} aria-hidden className="text-sunset-400" />}
-                    {p}
-                  </span>,
-                ]
-              })}
-            </div>
-          ) : (
-            <span />
-          )}
-          <p className="text-xs text-ink-400">
-            © {new Date().getFullYear()} {store.name} ({site.domain}). All rights reserved.
+        <div className="container-site flex flex-col-reverse items-center gap-5 py-6 md:flex-row md:justify-between md:gap-8 md:pr-24">
+          <p className="text-center text-xs leading-relaxed text-ink-400 md:text-left">
+            © {new Date().getFullYear()} {store.name} ({site.domain}).<span className="hidden sm:inline"> </span>
+            <br className="sm:hidden" />
+            All rights reserved.
           </p>
+          {logos.length > 0 && (
+            <div className="flex flex-col items-center gap-2.5 md:flex-row md:gap-4">
+              <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-400">We accept</span>
+              <ul className="flex flex-wrap justify-center gap-2">
+                {logos.map((l) => (
+                  <li key={l.alt} className="grid h-9 w-15 place-items-center rounded-sm bg-white shadow-[0_1px_0_rgb(0_0_0/0.2)]">
+                    <Image src={l.src} alt={l.alt} width={l.width} height={l.height} unoptimized className={cn('w-auto max-w-12', l.className)} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </footer>

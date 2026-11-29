@@ -33,6 +33,8 @@ type Props = {
   eyebrow?: string
   /** Logo shown beside the title (brand pages); the title stays as the page heading */
   logo?: string | null
+  /** Short facts shown as pills under the description (e.g. "12 products", "K-Beauty") */
+  facts?: string[]
   description?: string | null
   breadcrumbs: Crumb[]
   tint?: string
@@ -60,7 +62,7 @@ type Props = {
  * breadcrumbs → title → sub-category chips, then a sticky filter sidebar (desktop) or a Filters sheet
  * (phones) beside the results: count + sort → active filter chips → 2/3-column grid → pagination.
  */
-export function ListingPage({ title, eyebrow, logo, description, breadcrumbs, tint = 'sky', chips, filters, result, sort, basePath, params, empty, facets = [], scopeToken = '', clearHref, notice }: Props) {
+export function ListingPage({ title, eyebrow, logo, facts = [], description, breadcrumbs, tint = 'sky', chips, filters, result, sort, basePath, params, empty, facets = [], scopeToken = '', clearHref, notice }: Props) {
   const hasFacets = facets.length > 0
   const { products, total, page, totalPages, limit } = result
   const from = total ? (page - 1) * limit + 1 : 0
@@ -70,10 +72,12 @@ export function ListingPage({ title, eyebrow, logo, description, breadcrumbs, ti
       <header className={cn('border-b border-line', tintBg[tint] ?? 'bg-tint-sky')}>
         <div className="container-site flex flex-col gap-3 pb-6 pt-5 md:pb-8 md:pt-6">
           <Breadcrumbs items={[...breadcrumbs, { name: title, href: basePath }]} />
-          <div className="flex items-center gap-4 md:gap-5">
+          {/* With a logo: logo tile beside the title; the description and facts sit under the title on wider
+              screens and run full width under both on phones */}
+          <div className={cn('flex flex-col gap-3', logo && 'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 md:gap-x-7')}>
             {logo && (
-              <span className="grid shrink-0 place-items-center rounded-2xl bg-white p-3 shadow-soft">
-                <BrandLogo src={logo} name="" sizes="112px" className="h-14 w-20 mix-blend-normal md:h-16 md:w-28" />
+              <span className="grid size-24 shrink-0 place-items-center rounded-2xl bg-white p-3 shadow-card md:row-span-2 md:size-36 md:self-start md:p-4">
+                <BrandLogo src={logo} name="" sizes="(min-width: 768px) 128px, 80px" className="size-full mix-blend-normal" />
               </span>
             )}
             <div className="flex min-w-0 flex-col gap-1">
@@ -81,8 +85,21 @@ export function ListingPage({ title, eyebrow, logo, description, breadcrumbs, ti
               <h1 className="text-3xl font-extrabold md:text-[2.75rem]">{title}</h1>
               <SmileUnderline className="mt-0.5" />
             </div>
+            {(description || facts.length > 0) && (
+              <div className={cn('flex flex-col gap-3', logo && 'col-span-2 md:col-span-1 md:col-start-2 md:self-start')}>
+                {description && <p className="max-w-2xl text-ink-600">{description}</p>}
+                {facts.length > 0 && (
+                  <ul className="flex flex-wrap gap-2">
+                    {facts.map((f) => (
+                      <li key={f} className="inline-flex h-8 items-center rounded-full bg-surface/90 px-3 text-xs font-semibold text-ink-700 ring-1 ring-line">
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
-          {description && <p className="max-w-2xl text-ink-600">{description}</p>}
           {chips?.length ? (
             <nav aria-label={`${title} sections`} className="scrollbar-none -mx-4 mt-1 flex gap-2 overflow-x-auto px-4 pb-1">
               {chips.map((c) => (

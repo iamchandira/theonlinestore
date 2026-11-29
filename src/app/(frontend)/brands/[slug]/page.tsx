@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { ListingPage } from '@/components/catalog/ListingPage'
 import { site } from '@/config/site'
 import { parseListParams, type RawSearchParams } from '@/lib/catalog/params'
-import { activeFilterChips, categoryFacetOptions, clearFiltersHref, getBrandBySlug, getBrands, getListing } from '@/lib/catalog/server'
+import { activeFilterChips, BRAND_GROUP_LABELS, categoryFacetOptions, clearFiltersHref, getBrandBySlug, getBrands, getListing, listProducts } from '@/lib/catalog/server'
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<RawSearchParams> }
 
@@ -28,13 +28,19 @@ export default async function BrandPage({ params, searchParams }: Props) {
   const brand = await getBrandBySlug(slug)
   if (!brand) notFound()
   const lp = parseListParams(sp)
-  const { result, facets, scopeToken } = await getListing({ brandSlug: slug, tagSlug: lp.tag, categoryOptions: await categoryFacetOptions(null) }, lp)
+  const [{ result, facets, scopeToken }, all] = await Promise.all([
+    getListing({ brandSlug: slug, tagSlug: lp.tag, categoryOptions: await categoryFacetOptions(null) }, lp),
+    listProducts({ brandSlug: slug, limit: 1 }),
+  ])
   const basePath = `/brands/${slug}`
+  // Header pills: the brand's whole range (not the filtered count) and its group
+  const facts = [`${all.total} ${all.total === 1 ? 'product' : 'products'}`, BRAND_GROUP_LABELS[brand.group]].filter(Boolean)
   return (
     <ListingPage
-      eyebrow="Authorised & genuine"
+      eyebrow="Authentic & Genuine"
       title={brand.name}
       logo={brand.logo}
+      facts={facts}
       description={brand.description ?? `Every ${brand.name} product we sell is 100% genuine, sourced from authorised suppliers.`}
       breadcrumbs={[{ name: 'Brands', href: '/brands' }]}
       tint="sky"

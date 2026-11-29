@@ -33,7 +33,7 @@ export function BrandMarquee({ brands }: { brands: { name: string; slug: string;
   return (
     <section ref={root} aria-labelledby="brands-title" className="overflow-hidden py-10 md:py-14">
       <div className="container-site">
-        <SectionHeader eyebrow="Authorised & genuine" title={<span id="brands-title">Shop by brand</span>} action={{ label: 'All brands', href: '/brands' }} />
+        <SectionHeader eyebrow="Authentic & Genuine" title={<span id="brands-title">Shop by brand</span>} action={{ label: 'All brands', href: '/brands' }} />
       </div>
       <div className="flex flex-col gap-3 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
         {rows.map((row, i) => (
