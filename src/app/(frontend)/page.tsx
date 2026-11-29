@@ -59,7 +59,7 @@ export default async function HomePage() {
       <BestSellers products={data.bestsellers} />
       <Rails rails={data.railsBottom} />
       <DermSpotlight products={data.derm} />
-      <BrandMarquee brands={brands.map((b) => ({ name: b.name, slug: b.slug }))} />
+      <BrandMarquee brands={brands.map((b) => ({ name: b.name, slug: b.slug, logo: b.logo }))} />
       {data.sections.newsletter?.show !== false && <Newsletter title={data.sections.newsletter?.title ?? undefined} text={data.sections.newsletter?.text ?? undefined} />}
     </>
   )

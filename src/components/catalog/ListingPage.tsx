@@ -10,6 +10,7 @@ import { getStoreSettings } from '@/lib/store/settings'
 import type { Crumb, ListResult, SortKey } from '@/lib/catalog'
 import { cn } from '@/lib/utils/cn'
 
+import { BrandLogo } from './BrandLogo'
 import { Breadcrumbs } from './Breadcrumbs'
 import { FilterSheetButton, FilterSidebar, ListingProvider, ListingResults } from './filters/Filters'
 import { Pagination } from './Pagination'
@@ -30,6 +31,8 @@ const tintBg: Record<string, string> = {
 type Props = {
   title: string
   eyebrow?: string
+  /** Logo shown beside the title (brand pages); the title stays as the page heading */
+  logo?: string | null
   description?: string | null
   breadcrumbs: Crumb[]
   tint?: string
@@ -57,7 +60,7 @@ type Props = {
  * breadcrumbs → title → sub-category chips, then a sticky filter sidebar (desktop) or a Filters sheet
  * (phones) beside the results: count + sort → active filter chips → 2/3-column grid → pagination.
  */
-export function ListingPage({ title, eyebrow, description, breadcrumbs, tint = 'sky', chips, filters, result, sort, basePath, params, empty, facets = [], scopeToken = '', clearHref, notice }: Props) {
+export function ListingPage({ title, eyebrow, logo, description, breadcrumbs, tint = 'sky', chips, filters, result, sort, basePath, params, empty, facets = [], scopeToken = '', clearHref, notice }: Props) {
   const hasFacets = facets.length > 0
   const { products, total, page, totalPages, limit } = result
   const from = total ? (page - 1) * limit + 1 : 0
@@ -67,10 +70,17 @@ export function ListingPage({ title, eyebrow, description, breadcrumbs, tint = '
       <header className={cn('border-b border-line', tintBg[tint] ?? 'bg-tint-sky')}>
         <div className="container-site flex flex-col gap-3 pb-6 pt-5 md:pb-8 md:pt-6">
           <Breadcrumbs items={[...breadcrumbs, { name: title, href: basePath }]} />
-          <div className="flex flex-col gap-1">
-            {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.14em] text-sunset-600">{eyebrow}</p>}
-            <h1 className="text-3xl font-extrabold md:text-[2.75rem]">{title}</h1>
-            <SmileUnderline className="mt-0.5" />
+          <div className="flex items-center gap-4 md:gap-5">
+            {logo && (
+              <span className="grid shrink-0 place-items-center rounded-2xl bg-white p-3 shadow-soft">
+                <BrandLogo src={logo} name="" sizes="112px" className="h-14 w-20 mix-blend-normal md:h-16 md:w-28" />
+              </span>
+            )}
+            <div className="flex min-w-0 flex-col gap-1">
+              {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.14em] text-sunset-600">{eyebrow}</p>}
+              <h1 className="text-3xl font-extrabold md:text-[2.75rem]">{title}</h1>
+              <SmileUnderline className="mt-0.5" />
+            </div>
           </div>
           {description && <p className="max-w-2xl text-ink-600">{description}</p>}
           {chips?.length ? (

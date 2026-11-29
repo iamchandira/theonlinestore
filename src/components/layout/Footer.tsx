@@ -1,11 +1,11 @@
 import {
   IconBrandFacebook,
   IconBrandInstagram,
-  IconBrandMastercard,
   IconBrandTiktok,
-  IconBrandVisa,
   IconBrandWhatsapp,
   IconBrandYoutube,
+  IconBuildingBank,
+  IconCash,
   IconClock,
   IconMail,
   IconPhone,
@@ -16,9 +16,24 @@ import Link from 'next/link'
 import { footerNav, linkIsLive } from '@/config/navigation'
 import { site } from '@/config/site'
 import type { StorePublic } from '@/lib/store/settings'
+import { cn } from '@/lib/utils/cn'
 
+/**
+ * "We accept" logos (official artwork in public/payments) for each payment method shoppers can use now.
+ * Cards (PayHere) shows the card networks and the gateway; methods without a brand mark get an icon badge.
+ */
+const PAYMENT_LOGOS: Record<string, { src: string; alt: string; width: number; height: number; className?: string }[]> = {
+  Cards: [
+    { src: '/payments/visa.svg', alt: 'Visa', width: 47, height: 16, className: 'h-4' },
+    { src: '/payments/mastercard.svg', alt: 'Mastercard', width: 32, height: 20 },
+    { src: '/payments/payhere.png', alt: 'PayHere', width: 61, height: 15 },
+  ],
+  Koko: [{ src: '/payments/koko.png', alt: 'Koko', width: 52, height: 16 }],
+  Mintpay: [{ src: '/payments/mintpay.png', alt: 'Mintpay', width: 61, height: 16 }],
+}
+const PAYMENT_ICONS: Record<string, typeof IconCash> = { 'Cash on delivery': IconCash, 'Bank transfer': IconBuildingBank }
 
-/** Contact, social links and payment names come from Admin › Settings (Store details, Payments). */
+/** Contact, social links and payment methods come from Admin › Settings (Store details, Payments). */
 export function Footer({ store }: { store: StorePublic }) {
   const c = store.contact
   const social = [
@@ -93,20 +108,29 @@ export function Footer({ store }: { store: StorePublic }) {
 
       <div className="border-t border-white/10">
         <div className="container-site flex flex-col gap-4 py-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-ink-400">We accept</span>
-            <span className="grid h-8 w-12 place-items-center rounded bg-white text-[#1a1f71]" aria-label="Visa">
-              <IconBrandVisa size={30} />
-            </span>
-            <span className="grid h-8 w-12 place-items-center rounded bg-white text-[#eb001b]" aria-label="Mastercard">
-              <IconBrandMastercard size={26} />
-            </span>
-            {store.paymentMethods.map((p) => (
-              <span key={p} className="inline-flex h-8 items-center rounded bg-white/8 px-2.5 text-xs font-semibold text-ink-100">
-                {p}
-              </span>
-            ))}
-          </div>
+          {store.paymentMethods.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-ink-400">We accept</span>
+              {store.paymentMethods.flatMap((p) => {
+                const logos = PAYMENT_LOGOS[p]
+                if (logos)
+                  return logos.map((l) => (
+                    <span key={l.alt} className="inline-flex h-8 items-center rounded bg-white px-2.5">
+                      <Image src={l.src} alt={l.alt} width={l.width} height={l.height} unoptimized className={cn('h-5 w-auto', l.className)} />
+                    </span>
+                  ))
+                const Icon = PAYMENT_ICONS[p]
+                return [
+                  <span key={p} className="inline-flex h-8 items-center gap-1.5 rounded bg-white/8 px-2.5 text-xs font-semibold text-ink-100">
+                    {Icon && <Icon size={16} aria-hidden className="text-sunset-400" />}
+                    {p}
+                  </span>,
+                ]
+              })}
+            </div>
+          ) : (
+            <span />
+          )}
           <p className="text-xs text-ink-400">
             © {new Date().getFullYear()} {store.name} ({site.domain}). All rights reserved.
           </p>

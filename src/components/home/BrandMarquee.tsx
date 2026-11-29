@@ -3,14 +3,16 @@
 import Link from 'next/link'
 import { useRef } from 'react'
 
+import { BrandLogo } from '@/components/catalog/BrandLogo'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { gsap, prefersReducedMotion, useGSAP } from '@/lib/motion/gsap'
 
 /**
- * Two counter-scrolling rows of brand "wordmark" chips. Speed eases down on hover so links stay clickable.
+ * Two counter-scrolling rows of brand chips: the brand's logo when one is uploaded (Catalogue › Brands › Logo),
+ * otherwise its name as a wordmark. Speed eases down on hover so links stay clickable.
  * With reduced motion the rows become a static, wrapping list.
  */
-export function BrandMarquee({ brands }: { brands: { name: string; slug: string }[] }) {
+export function BrandMarquee({ brands }: { brands: { name: string; slug: string; logo: string | null }[] }) {
   const root = useRef<HTMLElement>(null)
   const half = Math.ceil(brands.length / 2)
   const rows = [brands.slice(0, half), brands.slice(half)]
@@ -44,7 +46,7 @@ export function BrandMarquee({ brands }: { brands: { name: string; slug: string 
                 aria-hidden={j >= row.length ? true : undefined}
                 className="flex h-16 shrink-0 items-center rounded-xl border border-line bg-surface px-7 font-display text-lg font-bold tracking-tight text-ink-800 transition-[color,border-color,box-shadow] hover:border-ink-900 hover:text-sunset-600 hover:shadow-card md:h-20 md:px-9 md:text-xl"
               >
-                {b.name}
+                {b.logo ? <BrandLogo src={b.logo} name={b.name} sizes="(min-width: 768px) 144px, 112px" className="h-10 w-28 md:h-12 md:w-36" /> : b.name}
               </Link>
             ))}
           </div>

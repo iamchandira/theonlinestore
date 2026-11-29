@@ -24,7 +24,12 @@ export const Brands: CollectionConfig = {
   fields: [
     section('Brand', 'Shown on the brand page and next to its products.', [
       { name: 'name', type: 'text', required: true, unique: true },
-      { name: 'logo', type: 'upload', relationTo: 'media' },
+      {
+        name: 'logo',
+        type: 'upload',
+        relationTo: 'media',
+        admin: { description: 'Shown instead of the brand name in Shop by brand, on All brands and on the brand page. Use a logo with little empty space around it (white or transparent background).' },
+      },
       { name: 'description', type: 'textarea' },
     ]),
     seoSection(),

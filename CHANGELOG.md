@@ -2,6 +2,11 @@
 
 All notable changes to The Online Store. Format: [Keep a Changelog](https://keepachangelog.com). Versions follow sprints.
 
+## [0.10.2] · 2026-11-29 · Brand logos, payment logos
+### Added
+- **Shop by brand** shows each brand's logo instead of its name when one is uploaded in **Catalogue › Brands › Logo**: on the home page marquee, the All brands page (`/brands`) and next to the title on each brand page. Brands without a logo keep showing their name. Logos with little empty space around them look best.
+- The footer's **We accept** row shows the official logos of the payment methods shoppers can use now: Visa, Mastercard and PayHere when card payments are on, Koko and Mintpay when they're on, and icon badges for Cash on delivery and Bank transfer. Card logos no longer show when card payments are off. The files are in `public/payments` (Visa from Simple Icons; PayHere, Koko and Mintpay from their own websites).
+
 ## [0.10.1] · 2026-11-28 · Product main photo, category tile artwork
 ### Added
 - **Shop by category** tiles on the home page show each category's own artwork: upload it in **Catalogue › Categories › Tile image** (square, white or transparent background). Categories without one show no picture (no product photos or icons), like the All categories page, and their tile reads “Shop Fragrances →” (the category's name) so the empty corner looks intended.

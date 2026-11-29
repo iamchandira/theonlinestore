@@ -34,6 +34,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
     <ListingPage
       eyebrow="Authorised & genuine"
       title={brand.name}
+      logo={brand.logo}
       description={brand.description ?? `Every ${brand.name} product we sell is 100% genuine, sourced from authorised suppliers.`}
       breadcrumbs={[{ name: 'Brands', href: '/brands' }]}
       tint="sky"

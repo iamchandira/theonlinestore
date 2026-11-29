@@ -372,8 +372,16 @@ export const getAllProductSlugs = cache(async () => {
 
 export const getBrands = cache(async (): Promise<BrandSummary[]> => {
   const payload = await getPayloadClient()
-  const res = await payload.find({ collection: 'brands', limit: 0, pagination: false, depth: 0, sort: 'name' })
-  return res.docs.map((b) => ({ id: b.id, name: b.name, slug: b.slug ?? '', group: b.group, description: b.description ?? null }))
+  // depth 1 fills in the logo upload; the original file is used (logos are small, and the card size pads them)
+  const res = await payload.find({ collection: 'brands', limit: 0, pagination: false, depth: 1, sort: 'name' })
+  return res.docs.map((b) => ({
+    id: b.id,
+    name: b.name,
+    slug: b.slug ?? '',
+    group: b.group,
+    description: b.description ?? null,
+    logo: relativeUrl(asObj<Media>(b.logo)?.url) || null,
+  }))
 })
 
 export const getBrandBySlug = cache(async (slug: string) => (await getBrands()).find((b) => b.slug === slug) ?? null)
