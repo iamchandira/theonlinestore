@@ -6,6 +6,12 @@ import { site } from '@/config/site'
 import { parseListParams, type RawSearchParams } from '@/lib/catalog/params'
 import { activeFilterChips, BRAND_GROUP_LABELS, categoryFacetOptions, clearFiltersHref, getBrandBySlug, getBrands, getListing, listProducts } from '@/lib/catalog/server'
 
+/** The brand's description, unless it only repeats the name (e.g. "SPA Ceylon"), which would show it twice */
+function aboutBrand(brand: { name: string; description?: string | null }) {
+  const own = brand.description?.trim()
+  return own && own.toLowerCase() !== brand.name.toLowerCase() ? own : null
+}
+
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<RawSearchParams> }
 
 export async function generateStaticParams() {
@@ -17,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!brand) return { title: 'Brand not found' }
   return {
     title: `${brand.name} in Sri Lanka: genuine products`,
-    description: brand.description ?? `Shop 100% genuine ${brand.name} at ${site.name}, with island-wide delivery and cash on delivery.`,
+    description: aboutBrand(brand) ?? `Shop 100% genuine ${brand.name} at ${site.name}, with island-wide delivery and cash on delivery.`,
     alternates: { canonical: `/brands/${brand.slug}` },
   }
 }
@@ -33,6 +39,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
     listProducts({ brandSlug: slug, limit: 1 }),
   ])
   const basePath = `/brands/${slug}`
+  const about = aboutBrand(brand) ?? `Every ${brand.name} product we sell is 100% genuine, sourced from authorised suppliers.`
   // Header pills: the brand's whole range (not the filtered count) and its group
   const facts = [`${all.total} ${all.total === 1 ? 'product' : 'products'}`, BRAND_GROUP_LABELS[brand.group]].filter(Boolean)
   return (
@@ -41,7 +48,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
       title={brand.name}
       logo={brand.logo}
       facts={facts}
-      description={brand.description ?? `Every ${brand.name} product we sell is 100% genuine, sourced from authorised suppliers.`}
+      description={about}
       breadcrumbs={[{ name: 'Brands', href: '/brands' }]}
       tint="sky"
       filters={await activeFilterChips(basePath, lp.keep, facets)}
